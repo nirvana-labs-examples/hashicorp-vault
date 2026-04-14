@@ -1,0 +1,211 @@
+---
+- name: Install and Configure HashiCorp Vault
+  hosts: vault
+  become: yes
+  vars:
+    vault_version: "1.15.4"
+    vault_user: "vault"
+    vault_group: "vault"
+    vault_config_dir: "/etc/vault.d"
+    vault_data_dir: "/opt/vault/data"
+    vault_log_dir: "/var/log/vault"
+    vault_tls_dir: "/opt/vault/tls"
+    vault_api_port: 8200
+    vault_cluster_port: 8201
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install prerequisites
+      apt:
+        name:
+          - curl
+          - gnupg
+          - lsb-release
+          - software-properties-common
+          - jq
+        state: present
+
+    - name: Add HashiCorp GPG key
+      shell: |
+        curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg --yes
+        chmod 644 /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+    - name: Add HashiCorp repository
+      apt_repository:
+        repo: "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
+        state: present
+        filename: hashicorp
+
+    - name: Install Vault
+      apt:
+        name: vault
+        state: present
+        update_cache: yes
+
+    - name: Create Vault user
+      user:
+        name: "{{ vault_user }}"
+        system: yes
+        shell: /bin/false
+        home: "{{ vault_data_dir }}"
+        create_home: no
+
+    - name: Create Vault directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ vault_user }}"
+        group: "{{ vault_group }}"
+        mode: '0750'
+      loop:
+        - "{{ vault_config_dir }}"
+        - "{{ vault_data_dir }}"
+        - "{{ vault_log_dir }}"
+        - "{{ vault_tls_dir }}"
+
+    - name: Generate TLS private key
+      shell: |
+        openssl genrsa -out {{ vault_tls_dir }}/vault.key 4096
+      args:
+        creates: "{{ vault_tls_dir }}/vault.key"
+
+    - name: Generate TLS certificate
+      shell: |
+        openssl req -new -x509 -days 365 -key {{ vault_tls_dir }}/vault.key \
+          -out {{ vault_tls_dir }}/vault.crt \
+          -subj "/C=US/ST=State/L=City/O=Organization/CN={{ ansible_host }}" \
+          -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:{{ ansible_host }},IP:{{ private_ip }}"
+      args:
+        creates: "{{ vault_tls_dir }}/vault.crt"
+
+    - name: Set TLS file permissions
+      file:
+        path: "{{ item.path }}"
+        owner: "{{ vault_user }}"
+        group: "{{ vault_group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ vault_tls_dir }}/vault.key", mode: '0600' }
+        - { path: "{{ vault_tls_dir }}/vault.crt", mode: '0644' }
+
+    - name: Configure Vault
+      template:
+        src: vault.hcl.j2
+        dest: "{{ vault_config_dir }}/vault.hcl"
+        owner: "{{ vault_user }}"
+        group: "{{ vault_group }}"
+        mode: '0640'
+      notify: Restart Vault
+
+    - name: Create Vault systemd service
+      copy:
+        content: |
+          [Unit]
+          Description=HashiCorp Vault - A tool for managing secrets
+          Documentation=https://www.vaultproject.io/docs/
+          Requires=network-online.target
+          After=network-online.target
+          ConditionFileNotEmpty={{ vault_config_dir }}/vault.hcl
+          StartLimitIntervalSec=60
+          StartLimitBurst=3
+
+          [Service]
+          Type=notify
+          User={{ vault_user }}
+          Group={{ vault_group }}
+          ProtectSystem=full
+          ProtectHome=read-only
+          PrivateTmp=yes
+          PrivateDevices=yes
+          SecureBits=keep-caps
+          AmbientCapabilities=CAP_IPC_LOCK
+          CapabilityBoundingSet=CAP_SYSLOG CAP_IPC_LOCK
+          NoNewPrivileges=yes
+          ExecStart=/usr/bin/vault server -config={{ vault_config_dir }}/vault.hcl
+          ExecReload=/bin/kill --signal HUP $MAINPID
+          KillMode=process
+          KillSignal=SIGINT
+          Restart=on-failure
+          RestartSec=5
+          TimeoutStopSec=30
+          LimitNOFILE=65536
+          LimitMEMLOCK=infinity
+
+          [Install]
+          WantedBy=multi-user.target
+        dest: /etc/systemd/system/vault.service
+        mode: '0644'
+      notify:
+        - Reload systemd
+        - Restart Vault
+
+    - name: Flush handlers
+      meta: flush_handlers
+
+    - name: Enable and start Vault
+      systemd:
+        name: vault
+        state: started
+        enabled: yes
+
+    - name: Wait for Vault to be ready
+      wait_for:
+        port: "{{ vault_api_port }}"
+        delay: 5
+        timeout: 60
+
+    - name: Set VAULT_ADDR environment variable system-wide
+      copy:
+        content: |
+          export VAULT_ADDR='https://127.0.0.1:8200'
+          export VAULT_SKIP_VERIFY=true
+        dest: /etc/profile.d/vault.sh
+        mode: '0644'
+
+    - name: Check Vault status
+      shell: |
+        export VAULT_ADDR='https://127.0.0.1:8200'
+        export VAULT_SKIP_VERIFY=true
+        vault status -format=json || true
+      register: vault_status
+      changed_when: false
+
+    - name: Display Vault status and next steps
+      debug:
+        msg: |
+          ================================================
+          HashiCorp Vault installed successfully!
+          ================================================
+          Vault URL: https://{{ ansible_host }}:8200
+
+          Vault is currently SEALED and needs initialization.
+
+          To initialize Vault (run on the server):
+            export VAULT_ADDR='https://127.0.0.1:8200'
+            export VAULT_SKIP_VERIFY=true
+            vault operator init
+
+          Save the unseal keys and root token securely!
+
+          To unseal Vault (need 3 of 5 keys by default):
+            vault operator unseal <key1>
+            vault operator unseal <key2>
+            vault operator unseal <key3>
+
+          To login:
+            vault login <root-token>
+          ================================================
+
+  handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Restart Vault
+      systemd:
+        name: vault
+        state: restarted

@@ -1,0 +1,40 @@
+# Vault Configuration
+# Managed by Ansible
+
+# Storage backend - using integrated Raft storage
+storage "raft" {
+  path    = "{{ vault_data_dir }}"
+  node_id = "vault-1"
+}
+
+# Listener for API requests
+listener "tcp" {
+  address       = "0.0.0.0:{{ vault_api_port }}"
+  cluster_address = "0.0.0.0:{{ vault_cluster_port }}"
+  tls_cert_file = "{{ vault_tls_dir }}/vault.crt"
+  tls_key_file  = "{{ vault_tls_dir }}/vault.key"
+  tls_min_version = "tls12"
+}
+
+# API address for Vault to advertise
+api_addr = "https://{{ private_ip }}:{{ vault_api_port }}"
+cluster_addr = "https://{{ private_ip }}:{{ vault_cluster_port }}"
+
+# Cluster name
+cluster_name = "vault-cluster"
+
+# UI
+ui = true
+
+# Disable memory lock if running in container or without capabilities
+disable_mlock = false
+
+# Logging
+log_level = "info"
+log_file = "{{ vault_log_dir }}/vault.log"
+
+# Telemetry (optional)
+telemetry {
+  disable_hostname = true
+  prometheus_retention_time = "30s"
+}
