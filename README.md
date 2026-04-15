@@ -10,12 +10,6 @@
 
 # HashiCorp Vault on Nirvana Labs
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://assets.nirvanalabs.io/logos/dark-logo.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://assets.nirvanalabs.io/logos/light-logo.svg">
-  <img alt="Nirvana Labs" src="https://assets.nirvanalabs.io/logos/light-logo.svg" width="250">
-</picture>
-
 Terraform & Ansible example for deploying HashiCorp Vault for secrets management on Nirvana Labs.
 
 ## Architecture
