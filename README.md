@@ -1,10 +1,14 @@
-# HashiCorp Vault on Nirvana Labs
+<div align="center">
+  <a href="https://nirvanalabs.io">
+    <img src="https://nirvanalabs.io/brand-kit/logo/nirvana-logo-color-black-text.svg" alt="Nirvana Labs" width="320" />
+  </a>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://assets.nirvanalabs.io/logos/dark-logo.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://assets.nirvanalabs.io/logos/light-logo.svg">
-  <img alt="Nirvana Labs" src="https://assets.nirvanalabs.io/logos/light-logo.svg" width="250">
-</picture>
+  [Sign Up](https://nirvanalabs.io/sign-up) · [Docs](https://docs.nirvanalabs.io) · [API](https://docs.nirvanalabs.io/api) · [Examples](https://github.com/nirvana-labs-examples) · [Terraform](https://registry.terraform.io/providers/nirvana-labs/nirvana/latest) · [TypeScript SDK](https://www.npmjs.com/package/@nirvana-labs/nirvana) · [Go SDK](https://github.com/Nirvana-Labs/nirvana-go) · [CLI](https://github.com/nirvana-labs/nirvana-cli) · [MCP](https://www.npmjs.com/package/@nirvana-labs/nirvana-mcp)
+</div>
+
+---
+
+# HashiCorp Vault on Nirvana Labs
 
 Terraform & Ansible example for deploying HashiCorp Vault for secrets management on Nirvana Labs.
 
