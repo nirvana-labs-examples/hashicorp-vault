@@ -58,14 +58,7 @@ resource "nirvana_compute_vm" "vault" {
   subnet_id         = nirvana_networking_vpc.vault.subnet.id
   public_ip_enabled = true
   os_image_name     = var.os_image
-
-  cpu_config = {
-    vcpu = var.cpu_cores
-  }
-
-  memory_config = {
-    size = var.memory_gb
-  }
+  instance_type     = var.instance_type
 
   boot_volume = {
     size = var.boot_volume_size
