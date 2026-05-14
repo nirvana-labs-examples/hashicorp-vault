@@ -258,3 +258,7 @@ terraform destroy
 - [Vault Documentation](https://www.vaultproject.io/docs)
 - [Vault Tutorial](https://learn.hashicorp.com/vault)
 - [Nirvana Labs Documentation](https://docs.nirvanalabs.io)
+
+## License
+
+Apache 2.0 — see [LICENSE](LICENSE.md).
