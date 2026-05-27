@@ -2,22 +2,22 @@
 # Manual edits may be lost in future updates.
 
 provider "registry.terraform.io/nirvana-labs/nirvana" {
-  version = "1.47.3"
+  version = "1.51.1"
   hashes = [
-    "h1:iQgRBiMzvWRtoJgt9SVbXv3IZjLhA0HlYt/cCy2P2ZM=",
-    "zh:0b15a4bc12407f2aa522e4b666ead8024fddeb41d59f9d2ddfa495eda70f6a50",
-    "zh:1b5a682fce3792bb9deda2b333b52272dbceaaf58afbd456bebeb54a5ecf901b",
-    "zh:1be40fd372d3eb60bb7f158b6f746cb33a37d7ef4a2ac61415f65adb63fc12a8",
-    "zh:20acc443c4b0a297cc0b9b8fd4e311fe9f3aee15dc98933ef37dfd67bc66ea9f",
-    "zh:4beb19bad78851d5dd44a989352835b7db814cdc30a3f78074b8ede98b1a7bff",
-    "zh:6e87e5560d9620d903bd3e7a66c18ac070433bf989c09ade8e9913d36b786260",
-    "zh:7de13965ab1842a1f02be5eb80932597f7d01cca8e7c8def9189c57ac661f36a",
-    "zh:9c9dca6fd08f54e831bec198f72f5bdf51857137bea355b81bb72a41b5cd7d65",
-    "zh:b1cfdd571c86b6e767ea63105392eee419a82ac2a4afd27ca79ab8c0403d27bd",
-    "zh:bb9b60dbb379703bbf0063f288f5f62eb8c1ea5b82e351c7777ff6d39e58baeb",
-    "zh:c4d088c92384283333c48be3c9f7f04c8bde2f3e3d949828c007f89fbf2289cd",
-    "zh:c4d388c0c9a58938a56dd38020e2cf2e0a6c04ad751bc8a73c88b6634c6d2245",
-    "zh:d3aae35c4144ee82eef98ca1287771ee3a54264a8356c66f98b38ecbd2bd6140",
+    "h1:ZFpz+N0dYsMrZiZTaRpcNeRw9lE0V3U5nMp8VlusXFo=",
+    "zh:06f0e8edc90f3558ae093e0d0d63d05be106cec6a8a164c8c530b9d709b6d6e1",
+    "zh:13c26db3132fc2b8bcf61d1e20b3e18fe7f2d5cad72d8a0bb67cc6f2c908bf8c",
+    "zh:15d9f84dc9d33395610eb1daedef957a0e10ae16bc71bd7627ab6639d98dcf63",
+    "zh:1f4b57e2c350e1d50bcd3c913071c372e2ad4a8eb325b8fb7313eb0db5bc318e",
+    "zh:29ef028a6ba7cba33f35254a0c2e5172755325b4a0d70628b1f6ec3b4f67fe59",
+    "zh:3364fb159ad21665104b96bb3be0af9ef4c36e07afcc2fffc491bb80c70cea7c",
+    "zh:4ce414ae8b1867f67406214fd511bb979e9ecfc6ec070aff8c470a2a8a62c0f6",
+    "zh:654a792ba9da9f27b765f9244d192119ee77aa5633ca97b73d03f41683121d76",
+    "zh:656f8445a0673617ff9f41b4712546a7db82e776c415b973bf91ac8e8e9d07cc",
+    "zh:7209e45109ffefb2055e0f0c87e25f9eaed0b029c60ebc6fb6d66e9ddbd21831",
+    "zh:a72ccdb1e6e0acbb6550246d3ff9790345d8813401e26fcb155e773fc77ad7e0",
+    "zh:de0806b3c29dc3fac9e38f4ef313c31c927f6b70162fae25db948ebce99398be",
     "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
+    "zh:fe367efaaa72b152f9a9a3ccc7468d881edaf3d12acb184f05ff3aabfcb322b7",
   ]
 }
